@@ -35,7 +35,7 @@ Code that mapcv derived from other projects is acknowledged in
 - either 1.15.0: MIT OR Apache-2.0
 - encoding_rs 0.8.35: (Apache-2.0 OR MIT) AND BSD-3-Clause
 - fdeflate 0.3.7: MIT OR Apache-2.0
-- flate2 1.1.10: MIT OR Apache-2.0
+- flate2 1.1.11: MIT OR Apache-2.0
 - form_urlencoded 1.2.3: MIT OR Apache-2.0
 - futures 0.3.34: MIT OR Apache-2.0
 - futures-channel 0.3.34: MIT OR Apache-2.0
@@ -150,9 +150,9 @@ Code that mapcv derived from other projects is acknowledged in
 - zerotrie 0.2.4: Unicode-3.0
 - zerovec 0.11.6: Unicode-3.0
 - zerovec-derive 0.11.3: Unicode-3.0
-- zstd 0.14.3: BSD-3-Clause
-- zstd-safe 8.2.0: BSD-3-Clause
-- zstd-sys 2.1.2+zstd.1.5.7: BSD-3-Clause
+- zstd 0.14.5: BSD-3-Clause
+- zstd-safe 8.4.0: BSD-3-Clause
+- zstd-sys 2.2.0+zstd.1.6.0: BSD-3-Clause AND BSD-2-Clause
 - zune-core 0.5.3: MIT OR Apache-2.0 OR Zlib
 - zune-jpeg 0.5.15: MIT OR Apache-2.0 OR Zlib
 
@@ -807,6 +807,43 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ``````
 
+### BSD 2-Clause "Simplified" License
+
+Used by: zstd-sys 2.2.0+zstd.1.6.0
+
+``````text
+The decoders for legacy formats, in zstd/lib/legacy/, include code under the
+2-clause BSD license:
+
+BSD 2-Clause License
+
+Copyright (C) 2013-2016, Yann Collet.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+``````
+
 ### BSD 3-Clause "New" or "Revised" License
 
 Used by: encoding_rs 0.8.35
@@ -871,7 +908,7 @@ pub(crate) static GB18030_2022_OVERRIDE_BYTES: [[u8; 2]; 18] = [
 
 ### BSD 3-Clause "New" or "Revised" License
 
-Used by: zstd-safe 8.2.0, zstd-sys 2.1.2+zstd.1.5.7, zstd 0.14.3
+Used by: zstd-safe 8.4.0, zstd-sys 2.2.0+zstd.1.6.0, zstd 0.14.5
 
 ``````text
 BSD 3-Clause License
@@ -907,7 +944,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### BSD 3-Clause "New" or "Revised" License
 
-Used by: zstd-sys 2.1.2+zstd.1.5.7
+Used by: zstd-sys 2.2.0+zstd.1.6.0
 
 ``````text
 BSD License
@@ -1016,7 +1053,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### BSD 3-Clause "New" or "Revised" License
 
-Used by: zstd-sys 2.1.2+zstd.1.5.7
+Used by: zstd-sys 2.2.0+zstd.1.6.0
 
 ``````text
 The auto-generated bindings are under the 3-clause BSD license:
@@ -1473,7 +1510,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### MIT License
 
-Used by: flate2 1.1.10
+Used by: flate2 1.1.11
 
 ``````text
 Copyright (c) 2014-2026 Alex Crichton

@@ -36,7 +36,7 @@ Code that mapcv derived from other projects is acknowledged in
 - encoding_rs 0.8.35: (Apache-2.0 OR MIT) AND BSD-3-Clause
 - fdeflate 0.3.7: MIT OR Apache-2.0
 - flate2 1.1.10: MIT OR Apache-2.0
-- form_urlencoded 1.2.2: MIT OR Apache-2.0
+- form_urlencoded 1.2.3: MIT OR Apache-2.0
 - futures 0.3.34: MIT OR Apache-2.0
 - futures-channel 0.3.34: MIT OR Apache-2.0
 - futures-core 0.3.34: MIT OR Apache-2.0
@@ -87,7 +87,7 @@ Code that mapcv derived from other projects is acknowledged in
 - once_cell 1.21.4: MIT OR Apache-2.0
 - openssl-probe 0.2.1: MIT OR Apache-2.0
 - percent-encoding 2.3.2: MIT OR Apache-2.0
-- pin-project-lite 0.2.17: Apache-2.0 OR MIT
+- pin-project-lite 0.2.19: Apache-2.0 OR MIT
 - png 0.18.1: MIT OR Apache-2.0
 - potential_utf 0.1.5: Unicode-3.0
 - proc-macro2 1.0.106: MIT OR Apache-2.0
@@ -134,7 +134,7 @@ Code that mapcv derived from other projects is acknowledged in
 - try-lock 0.2.5: MIT
 - unicode-ident 1.0.24: (MIT OR Apache-2.0) AND Unicode-3.0
 - untrusted 0.9.0: ISC
-- url 2.5.8: MIT OR Apache-2.0
+- url 2.5.9: MIT OR Apache-2.0
 - utf8_iter 1.0.4: Apache-2.0 OR MIT
 - want 0.3.1: MIT
 - weezl 0.1.12: MIT OR Apache-2.0
@@ -1314,7 +1314,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### MIT License
 
-Used by: form_urlencoded 1.2.2
+Used by: form_urlencoded 1.2.3
 
 ``````text
 Copyright (c) 2013-2016 The rust-url developers
@@ -1347,7 +1347,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### MIT License
 
-Used by: idna 1.1.0, percent-encoding 2.3.2, url 2.5.8
+Used by: idna 1.1.0, percent-encoding 2.3.2, url 2.5.9
 
 ``````text
 Copyright (c) 2013-2025 The rust-url developers
@@ -2892,7 +2892,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### MIT License
 
-Used by: adler2 2.0.1, atomic-waker 1.1.2, displaydoc 0.2.5, itoa 1.0.18, once_cell 1.21.4, pin-project-lite 0.2.17, proc-macro2 1.0.106, quote 1.0.45, syn 2.0.117, syn 3.0.6, unicode-ident 1.0.24
+Used by: adler2 2.0.1, atomic-waker 1.1.2, displaydoc 0.2.5, itoa 1.0.18, once_cell 1.21.4, pin-project-lite 0.2.19, proc-macro2 1.0.106, quote 1.0.45, syn 2.0.117, syn 3.0.6, unicode-ident 1.0.24
 
 ``````text
 Permission is hereby granted, free of charge, to any

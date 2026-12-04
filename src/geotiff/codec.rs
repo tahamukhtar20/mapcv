@@ -317,6 +317,73 @@ fn check_claimed_size(
     Ok(())
 }
 
+/// Reject a JPEG whose frame header gives a colour component larger sampling
+/// factors than the first component.
+///
+/// zune-jpeg 0.5 upsamples every component relative to the first one and
+/// panics on an assertion otherwise (found by fuzzing `chunk_decode`: a
+/// component sampled 4x2 next to a 2x2 first component). JPEG-in-TIFF files
+/// always put the most finely sampled component (Y) first, so this only turns
+/// a crafted stream into an error. Streams without a frame header are left to
+/// the decoder, which reports them.
+fn check_jpeg_sampling(stream: &[u8]) -> Result<()> {
+    let mut i = 2; // after SOI
+    while i + 1 < stream.len() {
+        if stream[i] != 0xFF {
+            // Like zune-jpeg, skip bytes up to the next marker: a wrong segment length
+            // must not hide a frame header the decoder will still find.
+            i += 1;
+            continue;
+        }
+        let marker = stream[i + 1];
+        match marker {
+            0xFF => {
+                i += 1; // fill byte
+                continue;
+            }
+            0x01 | 0xD0..=0xD8 => {
+                i += 2; // markers without a length
+                continue;
+            }
+            0xD9 | 0xDA => return Ok(()), // EOI or start of scan before any frame header
+            _ => {}
+        }
+        let Some(len) = stream
+            .get(i + 2..i + 4)
+            .map(|b| usize::from(u16::from_be_bytes([b[0], b[1]])))
+        else {
+            return Ok(());
+        };
+        let is_sof = (0xC0..=0xCF).contains(&marker) && !matches!(marker, 0xC4 | 0xC8 | 0xCC);
+        if is_sof {
+            // length, precision, height, width, component count, then 3 bytes per component
+            let Some(&count) = stream.get(i + 9) else {
+                return Ok(());
+            };
+            let Some(components) = stream.get(i + 10..i + 10 + 3 * usize::from(count)) else {
+                return Ok(());
+            };
+            let factors: Vec<(u8, u8)> = components
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .map(|[_, hv, _]| (hv >> 4, hv & 0x0F))
+                .collect();
+            if let Some(&(h0, v0)) = factors.first() {
+                if let Some(&(h, v)) = factors.iter().find(|&&(h, v)| h > h0 || v > v0) {
+                    return Err(corrupt(&format!(
+                        "JPEG has a colour component sampled {h}x{v}, more finely than the \
+                         first component ({h0}x{v0}); this layout is not supported"
+                    )));
+                }
+            }
+            return Ok(());
+        }
+        i += 2 + len;
+    }
+    Ok(())
+}
+
 fn jpeg(fmt: &ChunkFormat<'_>, raw: &[u8], rows: usize) -> Result<Vec<u8>> {
     use zune_jpeg::zune_core::bytestream::ZCursor;
     use zune_jpeg::zune_core::colorspace::ColorSpace;
@@ -337,6 +404,7 @@ fn jpeg(fmt: &ChunkFormat<'_>, raw: &[u8], rows: usize) -> Result<Vec<u8>> {
         }
         _ => raw.to_vec(),
     };
+    check_jpeg_sampling(&stream)?;
     let options = DecoderOptions::default()
         .set_max_width(1 << 20)
         .set_max_height(1 << 20);
@@ -624,6 +692,25 @@ mod tests {
         // The unmodified stream still decodes.
         let pixels = decode_chunk(&f, &encoded_rgb(image::ImageFormat::Jpeg), 16).unwrap();
         assert_eq!(pixels.len(), 16 * 16 * 3);
+    }
+
+    // Found by fuzzing (chunk_decode): a third component sampled 4x2 next to a 2x2
+    // first component made zune-jpeg panic in its upsampler.
+    #[test]
+    fn jpeg_component_sampled_finer_than_the_first_is_rejected() {
+        let mut jpeg = encoded_rgb(image::ImageFormat::Jpeg);
+        // SOF0: marker, length, precision, height, width, components, then id/HV/table.
+        let sof = jpeg.windows(2).position(|w| w == [0xFF, 0xC0]).unwrap();
+        assert_eq!(jpeg[sof + 9], 3);
+        jpeg[sof + 11] = 0x22; // first component 2x2
+        jpeg[sof + 17] = 0x42; // third component 4x2
+        let mut f = fmt(compression::JPEG, 1, 1, 3);
+        (f.width, f.height) = (16, 16);
+        let err = decode_chunk(&f, &jpeg, 16).unwrap_err().to_string();
+        assert!(
+            err.contains("sampled 4x2, more finely than the first component (2x2)"),
+            "{err}"
+        );
     }
 
     // A chunk may not hold more rows than the tags say a full chunk has.

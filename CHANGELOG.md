@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.2] - 2026-12-04
+
+mapcv 0.3.2 fixes a crash on crafted JPEG GeoTIFF chunks, updates a Rust dependency with a security fix, and fixes problems in the command line, Zarr exports, label files and `plan`. Datasets made by 0.3.1 keep working and resume as before.
+
+### Security
+
+- **Rust dependencies in the wheels:** url 2.5.9, for RUSTSEC-2026-0592 (a stack overflow in `Url::origin()` on nested `blob:` URLs; mapcv does not call it), and pin-project-lite 0.2.19, replacing the yanked 0.2.17.
+- **Crafted JPEG chunks:** a GeoTIFF whose JPEG chunk gives a colour component finer sampling than the first component made the decoder panic. Such a chunk is now refused with *JPEG has a colour component sampled …, more finely than the first component*. Real JPEG-in-TIFF files put the finest-sampled component first and are not affected. Found by fuzzing.
+
+### Changes
+
+- **GeoJSON in projected coordinates fails instead of giving empty masks:** when every feature of a label file is dropped because its coordinates cannot be placed (for example UTM metres in a GeoJSON without a `crs` member), `plan` and `generate` now exit with code 1 and say so, instead of building a dataset without masks. The message says how to fix it: reproject to EPSG:4326, or use a GeoPackage, Shapefile or GeoParquet.
+- **`plan` lists what `generate` would refuse:** a run over the tile cap (16,777,216 tiles), a chunk over 3,000,000 patches and a `staging_dir` that holds other files are now problems in `plan` (exit code 1), with the message `generate` gives.
+
+### Features
+
+- **`mapcv info` shows patches a spatial split left out**, from `splits/split.json`, as `generate` and `split` already did. Existing datasets show it too.
+- **`pip install "mapcv[export]"` covers Zarr exports**, without the much larger `zarr` extra that the Sentinel-2 reader needs.
+- **MCP tools** name the expected argument when an agent calls one with wrong arguments.
+
+### Fixes
+
+- **Pasted and dragged paths in `mapcv init`:** the Area, Label file and GeoTIFF prompts accept a path in quotes (Windows Terminal adds them when a dragged path has spaces, and Explorer's *Copy as path* always does) and, on macOS and Linux, the backslash-escaped form Terminal and iTerm insert on drag and drop.
+- **`--no-color` now also applies to `--help`.**
+- **Ctrl-D at a wizard prompt** suggests starting `mapcv init` again instead of saying there is no terminal.
+- **DataLoader workers:** forked PyTorch `DataLoader` workers no longer hang when they read through the Rust extension; parallel work runs on a pool of its own per process.
+- **Zarr exports with `normalize=True`:** the export copies `stats.json` into the store, and a store without it computes the statistics from its own arrays. `MapcvDataset("out.zarr", normalize=True)` used to fail looking for patch files.
+- **Earth Engine errors** show the login hint only for login and project problems.
+
+### Documentation
+
+- Troubleshooting: Windows PowerShell 5.1 shows `Γöé` or `â”‚` instead of boxes when it pipes mapcv's output; `[Console]::OutputEncoding = [Text.Encoding]::UTF8` fixes it.
+- Fixed snippets in the class-weights and GeoTIFF guides, and the quickstart transcript.
+
 ## [0.3.1] - 2026-11-05
 
 mapcv 0.3.1 updates dependencies with security fixes and fixes problems found with large mosaics, longitudes, exports and resuming. Datasets made by 0.3.0 keep working and resume as before. New datasets can differ from 0.3.0 in the ways listed under "Changes to new datasets"; see [MIGRATION.md](https://github.com/tahamukhtar20/mapcv/blob/main/MIGRATION.md).

@@ -182,6 +182,14 @@ Fix the fields above, or start from a working config with mapcv init.
 
 **Garbled boxes in CI logs.** Output to a file or a pipe has no colours and no progress bar (a plain line per tenth of the chunks instead). Panels and tables still wrap at 80 columns there: set a wide `COLUMNS` (for example `COLUMNS=120`) for unwrapped logs, and add `-q` to drop the progress lines too.
 
+**`Γöé`, `â”‚` or `ΓåÆ` instead of boxes and arrows in Windows PowerShell 5.1.** Piped or captured output (`mapcv plan x.yaml | Select-String Patches`, `$plan = mapcv plan x.yaml`) is UTF-8, and Windows PowerShell 5.1 decodes a program's output with the console's code page (437 or 1252 on most machines). Switch that console to UTF-8 once per session, or add the line to your PowerShell profile:
+
+```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+```
+
+PowerShell 7, cmd's `>` and the terminal itself show the characters correctly without it.
+
 **Errors missing from a redirected log.** Errors go to stderr, so `mapcv generate x.yaml > log.txt` leaves them on the terminal. Use `> log.txt 2>&1` to keep both in the file.
 
 ## Still stuck?

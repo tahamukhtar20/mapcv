@@ -447,14 +447,18 @@ def _split(
             stacklevel=stacklevel,
         )
         strategy = "stratified"
-    elif strategy not in ("spatial", "region") and stride is not None and patch_size is not None:
-        if stride < patch_size or (manifest.sampler or {}).get("mode") == "random":
-            warnings.warn(
-                f"Patches overlap or repeat, so a '{strategy}' split leaks pixels between "
-                "train and test; use strategy 'spatial'.",
-                UserWarning,
-                stacklevel=stacklevel,
-            )
+    elif (
+        strategy not in ("spatial", "region")
+        and stride is not None
+        and patch_size is not None
+        and (stride < patch_size or (manifest.sampler or {}).get("mode") == "random")
+    ):
+        warnings.warn(
+            f"Patches overlap or repeat, so a '{strategy}' split leaks pixels between "
+            "train and test; use strategy 'spatial'.",
+            UserWarning,
+            stacklevel=stacklevel,
+        )
 
     dropped = 0
     if strategy == "spatial":

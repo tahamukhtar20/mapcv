@@ -1,0 +1,65 @@
+# Temporary: check whether the TorchGeo baseline writes mapcv's patches once its grid is
+# aligned. Runs the original and the fixed script on scenarios S and M. Delete with the branch.
+name: TorchGeo baseline check
+
+on:
+  push:
+    branches: [bench/torchgeo-grid]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+      - name: Build mapcv
+        run: uv sync --locked --all-extras --reinstall-package mapcv
+      - name: TorchGeo environment (CPU PyTorch)
+        run: |
+          uv venv --python 3.13 "$RUNNER_TEMP/tg"
+          uv pip install --python "$RUNNER_TEMP/tg/bin/python" torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --python "$RUNNER_TEMP/tg/bin/python" "torchgeo==0.10.1" rasterio mercantile pillow numpy pyproj shapely
+          "$RUNNER_TEMP/tg/bin/python" -c "import torchgeo, torch; print('torchgeo', torchgeo.__version__, 'torch', torch.__version__)"
+      - name: Fixed script
+        env:
+          MAPCV_BENCH_TORCHGEO_PYTHON: ${{ runner.temp }}/tg/bin/python
+        run: |
+          uv run python -m benchmarks run --scenarios S M --repeat 3 --baselines rasterio-script torchgeo --out fixed.json --label fixed || true
+          uv run python -m benchmarks compare fixed.json --markdown || true
+      - name: Original script (from main)
+        env:
+          MAPCV_BENCH_TORCHGEO_PYTHON: ${{ runner.temp }}/tg/bin/python
+        run: |
+          git show origin/main:benchmarks/baseline_scripts/torchgeo_script.py > benchmarks/baseline_scripts/torchgeo_script.py
+          uv run python -m benchmarks run --scenarios S M --repeat 1 --baselines torchgeo --out original.json --label original || true
+          uv run python -m benchmarks compare original.json --markdown || true
+      - name: Comparison details
+        run: |
+          for f in fixed.json original.json; do
+            echo "== $f"
+            uv run python -c "
+          import json,sys
+          d=json.load(open('$f'))
+          for name,sc in d['scenarios'].items():
+              for b,v in (sc.get('baselines') or {}).items():
+                  print(name, b, json.dumps({k:v.get(k) for k in ('status','comparison','finding','summary') if k in v})[:1500])
+          "
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: torchgeo-check
+          path: "*.json"

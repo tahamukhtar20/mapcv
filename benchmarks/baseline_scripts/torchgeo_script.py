@@ -7,6 +7,13 @@ rasterized per sample by TorchGeo with rasterio) is sampled by a ``GridGeoSample
 with the patch size and stride in pixels, through a ``DataLoader`` with a worker per
 core, and every sample is written as PNG.
 
+Two settings put TorchGeo's patches on the raster's own pixel grid, where mapcv cuts
+them. ``GridGeoSampler`` starts its grid at the bottom-left corner of the sampled area,
+which is where the imagery and the labels overlap, so: (1) a background feature (class
+0, burned first, so it changes no mask pixel) makes the labels cover the whole raster,
+and (2) the region of interest is the block of whole patches counted from the raster's
+top-left pixel, so the bottom-anchored grid falls on the same pixels.
+
 Writes ``images/r<row>_c<col>.png`` and ``masks/r<row>_c<col>.png``, where row and col
 come from each sample's transform on the stitched raster.
 
@@ -23,7 +30,9 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
+import shapely
 from PIL import Image
+from pyproj import Transformer
 from torch.utils.data import DataLoader
 from torchgeo.datasets import RasterDataset, VectorDataset, stack_samples
 from torchgeo.samplers import GridGeoSampler
@@ -41,19 +50,44 @@ def main() -> None:
     bounds = (float(west), float(south), float(east), float(north))
     fetch_geotiff(url, int(zoom), bounds, int(connections), image_path)
 
+    with rasterio.open(image_path) as src:
+        left, top, res = src.transform.c, src.transform.f, src.transform.a
+        width, height, crs = src.width, src.height, src.crs
+
     # VectorDataset burns a numeric property: number the classes as mapcv does.
     collection = json.loads(Path(labels).read_text(encoding="utf-8"))
     names = sorted({f["properties"]["class"] for f in collection["features"]})
     ids = {name: index for index, name in enumerate(names, start=1)}
     for feature in collection["features"]:
         feature["properties"]["cid"] = ids[feature["properties"]["class"]]
+    # (1) A class-0 background feature a little larger than the raster, burned first.
+    to_lonlat = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
+    margin = 4 * res
+    west_, south_ = to_lonlat.transform(left - margin, top - height * res - margin)
+    east_, north_ = to_lonlat.transform(left + width * res + margin, top + margin)
+    background = {
+        "type": "Feature",
+        "properties": {"class": "background", "cid": 0},
+        "geometry": shapely.geometry.mapping(shapely.box(west_, south_, east_, north_)),
+    }
+    collection["features"].insert(0, background)
     numbered = work / "labels.geojson"
     numbered.write_text(json.dumps(collection), encoding="utf-8")
 
     imagery = RasterDataset(paths=str(image_path))
     masks = VectorDataset(paths=str(numbered), crs=imagery.crs, res=imagery.res, label_name="cid")
     dataset = imagery & masks
-    sampler = GridGeoSampler(dataset, size=int(patch), stride=int(stride))
+    # (2) Whole patches from the top-left pixel, as mapcv's grid (edge patches dropped).
+    size, step = int(patch), int(stride)
+    rows = (height - size) // step + 1
+    cols = (width - size) // step + 1
+    roi = shapely.box(
+        left,
+        top - ((rows - 1) * step + size) * res,
+        left + ((cols - 1) * step + size) * res,
+        top,
+    )
+    sampler = GridGeoSampler(dataset, size=size, stride=step, roi=roi)
     loader = DataLoader(
         dataset,
         sampler=sampler,
@@ -62,8 +96,6 @@ def main() -> None:
         collate_fn=stack_samples,
     )
 
-    with rasterio.open(image_path) as src:
-        left, top, res = src.transform.c, src.transform.f, src.transform.a
     images, labels_dir = out_dir / "images", out_dir / "masks"
     images.mkdir(exist_ok=True)
     labels_dir.mkdir(exist_ok=True)

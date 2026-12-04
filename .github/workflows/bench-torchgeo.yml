@@ -31,9 +31,9 @@ jobs:
       - name: TorchGeo environment (CPU PyTorch)
         run: |
           uv venv --python 3.13 "$RUNNER_TEMP/tg"
-          uv pip install --python "$RUNNER_TEMP/tg/bin/python" torch --index-url https://download.pytorch.org/whl/cpu
-          uv pip install --python "$RUNNER_TEMP/tg/bin/python" "torchgeo==0.10.1" rasterio mercantile pillow numpy pyproj shapely
-          "$RUNNER_TEMP/tg/bin/python" -c "import torchgeo, torch; print('torchgeo', torchgeo.__version__, 'torch', torch.__version__)"
+          uv pip install --python "$RUNNER_TEMP/tg/bin/python" torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --python "$RUNNER_TEMP/tg/bin/python" "torchgeo==0.10.1" --index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cpu rasterio mercantile pillow numpy pyproj shapely
+          "$RUNNER_TEMP/tg/bin/python" -c "import torchgeo, torch, torchvision; from torchgeo.datasets import RasterDataset; print('torchgeo', torchgeo.__version__, 'torch', torch.__version__, 'torchvision', torchvision.__version__)"
       - name: Fixed script
         env:
           MAPCV_BENCH_TORCHGEO_PYTHON: ${{ runner.temp }}/tg/bin/python

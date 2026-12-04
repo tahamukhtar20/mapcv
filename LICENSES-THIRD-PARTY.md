@@ -87,7 +87,7 @@ Code that mapcv derived from other projects is acknowledged in
 - once_cell 1.21.4: MIT OR Apache-2.0
 - openssl-probe 0.2.1: MIT OR Apache-2.0
 - percent-encoding 2.3.2: MIT OR Apache-2.0
-- pin-project-lite 0.2.17: Apache-2.0 OR MIT
+- pin-project-lite 0.2.19: Apache-2.0 OR MIT
 - png 0.18.1: MIT OR Apache-2.0
 - potential_utf 0.1.5: Unicode-3.0
 - proc-macro2 1.0.106: MIT OR Apache-2.0
@@ -2892,7 +2892,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### MIT License
 
-Used by: adler2 2.0.1, atomic-waker 1.1.2, displaydoc 0.2.5, itoa 1.0.18, once_cell 1.21.4, pin-project-lite 0.2.17, proc-macro2 1.0.106, quote 1.0.45, syn 2.0.117, syn 3.0.6, unicode-ident 1.0.24
+Used by: adler2 2.0.1, atomic-waker 1.1.2, displaydoc 0.2.5, itoa 1.0.18, once_cell 1.21.4, pin-project-lite 0.2.19, proc-macro2 1.0.106, quote 1.0.45, syn 2.0.117, syn 3.0.6, unicode-ident 1.0.24
 
 ``````text
 Permission is hereby granted, free of charge, to any

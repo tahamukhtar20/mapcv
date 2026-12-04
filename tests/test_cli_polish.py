@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import io
+import os
 import re
+import sys
 import warnings
 from pathlib import Path
 
@@ -318,3 +320,93 @@ def test_doctor_names_both_pyarrow_extras(monkeypatch: pytest.MonkeyPatch) -> No
 
     check = next(item for item in extras_checks() if item.name == "parquet / export")
     assert "mapcv[parquet]" in (check.hint or "") and "mapcv[export]" in (check.hint or "")
+
+
+# --- #271: pasted and dragged paths, --no-color --help, Ctrl-D ---------------------
+
+
+@pytest.mark.parametrize(
+    ("typed", "expected"),
+    [
+        ("  plain.geojson  ", "plain.geojson"),
+        ('"my labels/bâti ments.geojson"', "my labels/bâti ments.geojson"),
+        ("'my labels/bâti ments.geojson' ", "my labels/bâti ments.geojson"),
+        ('"unbalanced.geojson', '"unbalanced.geojson'),
+        ("74.30,31.48,74.34,31.52", "74.30,31.48,74.34,31.52"),
+    ],
+)
+def test_a_typed_path_loses_its_outer_quotes_and_spaces(typed: str, expected: str) -> None:
+    from mapcv.cli import _typed_path
+
+    assert _typed_path(typed) == expected
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="backslash escapes are a POSIX drag-and-drop form"
+)
+def test_a_dragged_macos_path_loses_its_backslash_escapes(tmp_path: Path) -> None:
+    from mapcv.cli import _typed_path
+
+    folder = tmp_path / "mes labels"
+    folder.mkdir()
+    dragged = str(folder / "bâti ments (v2).geojson").replace(" ", "\\ ").replace("(", "\\(")
+    assert _typed_path(dragged.replace(")", "\\)") + " ") == str(folder / "bâti ments (v2).geojson")
+    # A path that exists as typed keeps its backslashes.
+    odd = tmp_path / "a\\b.geojson"
+    odd.write_text("{}", encoding="utf-8")
+    assert _typed_path(str(odd)) == str(odd)
+
+
+def test_the_wizard_takes_a_quoted_label_path_and_a_quoted_area_file(tmp_path: Path) -> None:
+    folder = tmp_path / "mes labels"
+    folder.mkdir()
+    labels = folder / "bâti ments.geojson"
+    labels.write_text(_POLYGON, encoding="utf-8")
+    answers = [
+        "esri",
+        f'"{labels}"',  # area: a dragged file with spaces, as Windows Terminal pastes it
+        "",  # the whole file
+        "17",
+        "y",  # use it as the labels too
+        "kind",
+        "",  # segmentation
+        "256",
+        "./ds",
+        "n",
+    ]
+    output, out = _wizard(tmp_path, answers)
+    assert "Enter four numbers" not in output and "File not found" not in output, output
+    config = MapcvConfig.from_yaml(out)
+    assert config.labels is not None and Path(str(config.labels.path)) == labels
+
+
+def test_no_color_also_reaches_help(monkeypatch: pytest.MonkeyPatch) -> None:
+    from typer import rich_utils
+
+    # conftest turns Typer's terminal off; a terminal is what this test is about.
+    monkeypatch.setattr(rich_utils, "FORCE_TERMINAL", True, raising=False)
+    # Colour codes, not bold or dim, which NO_COLOR leaves on.
+    colour = re.compile(r"\x1b\[[0-9;]*(3[0-7]|9[0-7])(;[0-9]+)*m")
+    env = {"COLUMNS": "100"}
+    coloured = runner.invoke(app, ["--help"], color=True, env=env)
+    assert colour.search(coloured.output)  # so the check below means something
+    plain = runner.invoke(app, ["--no-color", "--help"], color=True, env=env)
+    assert plain.exit_code == 0
+    assert not colour.search(plain.output), plain.output
+    assert "NO_COLOR" not in os.environ  # set for that run only
+
+
+def test_ctrl_d_in_a_terminal_suggests_starting_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def end_of_input() -> str:
+        raise EOFError
+
+    monkeypatch.setattr("mapcv.cli._wizard", end_of_input)
+    monkeypatch.setattr("mapcv.cli._in_terminal", lambda: True)
+    target = tmp_path / "mapcv.yaml"
+    result = runner.invoke(app, ["init", str(target)])
+    assert result.exit_code == 1
+    assert "Start again with mapcv init" in result.output
+    assert "Without a terminal" not in result.output
+    assert not target.exists()

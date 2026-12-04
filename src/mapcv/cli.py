@@ -95,6 +95,18 @@ class _MapcvGroup(TyperGroup):
             _err_console.print("\n[yellow]Interrupted.[/yellow]")
             raise typer.Exit(code=130) from None
 
+    def main(self, args: Any = None, *rest: Any, **kwargs: Any) -> Any:
+        # --help is eager, so it prints before the --no-color callback runs, and
+        # Typer's help console only reads NO_COLOR: set it for this run.
+        argv = sys.argv[1:] if args is None else list(args)
+        if "--no-color" not in argv or "NO_COLOR" in os.environ:
+            return super().main(args, *rest, **kwargs)
+        os.environ["NO_COLOR"] = "1"
+        try:
+            return super().main(args, *rest, **kwargs)
+        finally:
+            os.environ.pop("NO_COLOR", None)
+
 
 app = typer.Typer(
     name="mapcv",
@@ -1593,6 +1605,28 @@ def _ask_layer(path: Path) -> str | None:
     return Prompt.ask("Layer", choices=names, default=names[0], console=_console)
 
 
+def _in_terminal() -> bool:
+    """Whether a person is typing at a terminal (both stdin and stdout are one)."""
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def _typed_path(answer: str) -> str:
+    """A path as typed, pasted or dragged into a prompt, as a plain path string.
+
+    Strips surrounding whitespace and one pair of matching outer quotes (Windows
+    Terminal adds quotes when a dragged path has spaces, and Explorer's *Copy as
+    path* always does). Outside Windows, a path that does not exist as typed has
+    its backslash escapes removed: macOS Terminal and iTerm insert ``my\\ file.tif``
+    on drag and drop.
+    """
+    text = answer.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "'\"":
+        text = text[1:-1].strip()
+    if os.name != "nt" and "\\" in text and not Path(text).expanduser().exists():
+        text = re.sub(r"\\(.)", r"\1", text)
+    return text
+
+
 def _ask_checked(prompt: str, check: Callable[[str], str | None], **kwargs: Any) -> str:
     """``Prompt.ask`` again until ``check(answer)`` returns ``None``; its message says why not."""
     while True:
@@ -1674,9 +1708,10 @@ def _ask_bbox_or_file(
                 default=default,
                 show_default=False,
                 console=_console,
-            ).strip()
+            )
         else:
-            answer = Prompt.ask(prompt, console=_console).strip()
+            answer = Prompt.ask(prompt, console=_console)
+        answer = _typed_path(answer)
         path = Path(answer).expanduser()
         if path.suffix.lower() in VECTOR_LABEL_SUFFIXES:
             if not path.exists():
@@ -1859,7 +1894,7 @@ def _ask_geotiff() -> _GeoTiffAnswer:
 
     _console.print("\n[dim]A local file, an https:// URL or a public s3:// object.[/dim]")
     while True:
-        answer = Prompt.ask("GeoTIFF / COG path or URL", console=_console).strip().strip("'\"")
+        answer = _typed_path(Prompt.ask("GeoTIFF / COG path or URL", console=_console))
         try:
             tif = GeoTiff(
                 geotiff_location(str(Path(answer).expanduser()) if "://" not in answer else answer)
@@ -2267,12 +2302,14 @@ def _wizard() -> str:
         labels_path = area_file
         labels_layer = area_layer
     else:  # no area file, or labels from another file
-        answer = _ask_checked(
-            "Label file [dim](.geojson, .kml, .gpkg, .shp, .parquet, or a .tif label raster; "
-            "blank for an image-only dataset)[/dim]",
-            _check_label_file,
-            default="",
-            show_default=False,
+        answer = _typed_path(
+            _ask_checked(
+                "Label file [dim](.geojson, .kml, .gpkg, .shp, .parquet, or a .tif label raster; "
+                "blank for an image-only dataset)[/dim]",
+                lambda typed: _check_label_file(_typed_path(typed)),
+                default="",
+                show_default=False,
+            )
         )
         if answer.lower().endswith(_RASTER_SUFFIXES):
             path_text = answer if "://" in answer else str(Path(answer).expanduser())
@@ -2424,11 +2461,7 @@ def init(
     stdout: bool = typer.Option(False, "--stdout", help="Print the template instead of writing."),
 ) -> None:
     """Create a config: answer a few questions, or start from a template."""
-    guided = (
-        interactive
-        if interactive is not None
-        else template is None and sys.stdin.isatty() and sys.stdout.isatty()
-    )
+    guided = interactive if interactive is not None else template is None and _in_terminal()
     if stdout:
         typer.echo(_TEMPLATES[template or Template.xyz], nl=False)
         return
@@ -2456,7 +2489,11 @@ def init(
     except EOFError:
         _fail(
             "\n[red]The input ended before the last question.[/red] Nothing was written.",
-            "Without a terminal, start from a template: [bold]mapcv init --template xyz[/bold].",
+            "Start again with [bold]mapcv init[/bold], or from a template: "
+            "[bold]mapcv init --template xyz[/bold]."
+            if interactive is None  # the wizard started because this is a terminal: Ctrl-D
+            else "Without a terminal, start from a template: "
+            "[bold]mapcv init --template xyz[/bold].",
         )
     try:
         target.write_text(text, encoding="utf-8")

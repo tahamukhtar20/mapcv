@@ -1035,6 +1035,9 @@ fn set_public_only(on: bool) {
     crate::http_policy::set_public_only(on);
 }
 
+// The leading underscore is the module's Python name (mapcv._mapcv_rs), and the code
+// #[pymodule] generates refers to the function by it.
+#[allow(clippy::used_underscore_items)]
 #[pymodule]
 fn _mapcv_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(set_public_only, m)?)?;

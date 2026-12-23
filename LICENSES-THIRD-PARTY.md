@@ -65,7 +65,7 @@ Code that mapcv derived from other projects is acknowledged in
 - idna 1.1.0: MIT OR Apache-2.0
 - idna_adapter 1.2.2: Apache-2.0 OR MIT
 - image 0.25.10: MIT OR Apache-2.0
-- image-webp 0.2.4: MIT OR Apache-2.0
+- image-webp 0.2.5: MIT OR Apache-2.0
 - ipnet 2.12.0: MIT OR Apache-2.0
 - iri-string 0.7.12: MIT OR Apache-2.0
 - itoa 1.0.18: MIT OR Apache-2.0
@@ -123,7 +123,7 @@ Code that mapcv derived from other projects is acknowledged in
 - sync_wrapper 1.0.2: Apache-2.0
 - synstructure 0.13.2: MIT
 - tinystr 0.8.3: Unicode-3.0
-- tokio 1.54.1: MIT
+- tokio 1.54.2: MIT
 - tokio-rustls 0.26.4: MIT OR Apache-2.0
 - tower 0.5.3: MIT
 - tower-http 0.6.8: MIT
@@ -2714,7 +2714,7 @@ SOFTWARE.
 
 ### MIT License
 
-Used by: tokio 1.54.1
+Used by: tokio 1.54.2
 
 ``````text
 MIT License
@@ -2866,7 +2866,7 @@ SOFTWARE.
 
 ### MIT License
 
-Used by: fdeflate 0.3.7, image-webp 0.2.4, image 0.25.10
+Used by: fdeflate 0.3.7, image-webp 0.2.5, image 0.25.10
 
 ``````text
 MIT License

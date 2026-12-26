@@ -184,7 +184,7 @@ writer: {staging_dir: dataset, image_format: tif, mask_format: tif}   # targets:
 
 ### Sentinel-2 L2A (EOPF Zarr)
 
-Needs `pip install "mapcv[zarr]"` and Python 3.10 to 3.13.
+Needs `pip install "mapcv[zarr]"` and Python 3.11 to 3.13.
 
 ```yaml
 imagery:
@@ -305,7 +305,7 @@ labels:
 | `Too many failed tiles` | The tile URL, zoom, key or quota is wrong; open one tile URL. Many servers have no tiles above zoom 19. Lower `max_connections` if rate limited, then call `generate` again |
 | `Response for ... is not an image` | The server returned an error page: rate limit, expired key, or a URL that is not a tile endpoint |
 | `Cannot resume: ... was generated with a different configuration (...)` | The folder holds a dataset made with other settings. Use a new `writer.staging_dir` or undo the change |
-| `Sentinel-2 ... needs Python 3.10-3.13` / `install it with 'pip install mapcv[zarr]'` | Install the extra in a Python 3.13 environment |
+| `Sentinel-2 ... needs Python 3.11-3.13` / `install it with 'pip install mapcv[zarr]'` | Install the extra in a Python 3.13 environment |
 | `requested region does not intersect the EOPF product` | The region is outside that product's footprint |
 | `EOPF variables not found: b10` | Valid bands are b01 to b09, b8a, b11, b12 |
 | `reading rows ... failed 4 times` / `band ... returned no data for rows` | A remote read failed; call `generate` again, finished chunks are kept |

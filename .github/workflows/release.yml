@@ -88,7 +88,7 @@ jobs:
           target: ${{ matrix.target }}
           manylinux: ${{ matrix.manylinux }}
           command: build
-          # abi3 (cp310-abi3): one wheel serves Python 3.10 and newer.
+          # abi3 (cp311-abi3): one wheel serves Python 3.11 and newer.
           args: --release --locked ${{ matrix.sdist }} -o dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -144,9 +144,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
-        python: ["3.10", "3.14"]
+        python: ["3.11", "3.14"]
         include:
-          - { os: ubuntu-latest, python: "3.11" }
           - { os: ubuntu-latest, python: "3.12" }
           - { os: ubuntu-latest, python: "3.13" }
     runs-on: ${{ matrix.os }}
@@ -179,7 +178,7 @@ jobs:
           from email.parser import Parser
           wheels = glob.glob("dist/*.whl")
           assert wheels, "no wheels built"
-          assert all("-cp310-abi3-" in whl for whl in wheels), wheels
+          assert all("-cp311-abi3-" in whl for whl in wheels), wheels
           platforms = ("manylinux", "musllinux", "macosx", "win_amd64")
           for tag in platforms:
               assert any(tag in whl for whl in wheels), (tag, wheels)
@@ -197,9 +196,9 @@ jobs:
                       assert path is not None, (whl, notice)
                       assert zf.getinfo(path).file_size > 0, (whl, notice)
                   assert meta.get_all("License-File"), (whl, "no License-File in METADATA")
-              assert meta["Requires-Python"] == ">=3.10", (whl, meta["Requires-Python"])
+              assert meta["Requires-Python"] == ">=3.11", (whl, meta["Requires-Python"])
               classifiers = meta.get_all("Classifier") or []
-              for minor in ("3.10", "3.11", "3.12", "3.13", "3.14"):
+              for minor in ("3.11", "3.12", "3.13", "3.14"):
                   assert f"Programming Language :: Python :: {minor}" in classifiers, (whl, minor)
           print(f"metadata OK for {len(wheels)} wheels")
           EOF

@@ -1,5 +1,5 @@
 # mapcv Sentinel-2 example: 4-band land-cover patches near Amerongen (Utrecht, NL).
-# Needs the optional extra (Python 3.10–3.13):  pip install "mapcv[zarr]"
+# Needs the optional extra (Python 3.11–3.13):  pip install "mapcv[zarr]"
 # Run from this folder (paths below are relative to it):
 #   mapcv plan mapcv.yaml && mapcv generate mapcv.yaml && mapcv info dataset
 #

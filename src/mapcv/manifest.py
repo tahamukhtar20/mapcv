@@ -19,7 +19,7 @@ import shlex
 import warnings
 from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _package_version
 from pathlib import Path
@@ -586,7 +586,7 @@ def format_file_time(mtime_ns: int, path: str, windows: bool | None = None) -> s
     ISO form with a ``Z``; PowerShell keeps 100-ns ticks, which is what Windows stores).
     """
     seconds, nanos = divmod(mtime_ns, 1_000_000_000)
-    moment = datetime.fromtimestamp(seconds, tz=timezone.utc)
+    moment = datetime.fromtimestamp(seconds, tz=UTC)
     stamp = moment.strftime("%Y-%m-%dT%H:%M:%S")
     if (os.name == "nt") if windows is None else windows:
         quoted = "'" + path.replace("'", "''") + "'"

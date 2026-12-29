@@ -7,7 +7,7 @@ Utrechtse Heuvelrug, farmland, villages and the Nederrijn river.
 
 ## Install
 
-Sentinel-2 support is an optional extra. It currently needs **Python 3.10–3.13** (its zarr 2
+Sentinel-2 support is an optional extra. It currently needs **Python 3.11–3.13** (its zarr 2
 dependency has no Python 3.14 wheels yet):
 
 ```bash

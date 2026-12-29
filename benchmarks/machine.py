@@ -104,4 +104,4 @@ def mapcv_info() -> dict[str, Any]:
 
 def timestamp() -> str:
     """Current UTC time, ISO 8601."""
-    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    return datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")

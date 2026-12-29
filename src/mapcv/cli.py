@@ -22,7 +22,7 @@ from collections import Counter
 from collections.abc import Callable
 from enum import Enum
 from pathlib import Path
-from typing import Any, Literal, NoReturn, cast
+from typing import Any, Literal, NoReturn, Self, cast
 
 import numpy as np
 import typer
@@ -287,7 +287,7 @@ class _GenerateFeedback(logging.Handler):
         self._started = time.monotonic()
         self._reported = -1  # the last tenth printed in plain mode
 
-    def __enter__(self) -> _GenerateFeedback:
+    def __enter__(self) -> Self:
         logger = logging.getLogger("mapcv")
         self._level = logger.level
         logger.setLevel(logging.DEBUG if _debug else logging.INFO)
@@ -1202,7 +1202,7 @@ split:                       # remove to skip splitting
 _SENTINEL2_TEMPLATE = (
     _HEADER
     + """
-# Needs the optional extra: pip install "mapcv[zarr]"   (Python 3.10-3.13)
+# Needs the optional extra: pip install "mapcv[zarr]"   (Python 3.11-3.13)
 
 region:                      # WGS-84 lon/lat bounding box inside the product
   west: 10.00
@@ -2134,7 +2134,7 @@ def _ask_earth_engine(latitude: float) -> list[str]:
     dataset = Prompt.ask(
         "Dataset", choices=[*_EE_PRESETS, "custom"], default="sentinel2", console=_console
     )
-    last_year = datetime.datetime.now(tz=datetime.timezone.utc).year - 1
+    last_year = datetime.datetime.now(tz=datetime.UTC).year - 1
     lines = ["  type: xyz", "ZOOM", "  max_connections: 4", "  earth_engine:"]
     metres = 10.0
     if dataset == "custom":
@@ -2250,7 +2250,7 @@ def _wizard() -> str:
         patch_default, image_format, edge = 256, "png", "pad"
     elif kind == "sentinel2":
         _console.print(
-            '  [dim]Needs pip install "mapcv\\[zarr]" (Python 3.10 to 3.13). Sentinel-2 pixels '
+            '  [dim]Needs pip install "mapcv\\[zarr]" (Python 3.11 to 3.13). Sentinel-2 pixels '
             "are 10 m: pick a region of a few hundred pixels or more.[/dim]"
         )
         product = _ask_checked(

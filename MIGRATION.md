@@ -1,3 +1,11 @@
+# Migrating to mapcv 0.4
+
+## Python 3.11 or newer
+
+Python 3.10 reached end of life in October 2026 and no longer gets security fixes, so mapcv 0.4 needs **Python 3.11 or newer**. On Python 3.10, `pip install mapcv` keeps installing mapcv 0.3.2, the last version that supports it.
+
+To upgrade, create an environment with a newer Python and install mapcv there. Configs, datasets and code that uses mapcv need no changes: datasets made by 0.3 open and resume as before.
+
 # Migrating to mapcv 0.3
 
 ## Manifest version 3

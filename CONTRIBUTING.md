@@ -9,7 +9,7 @@ This document outlines the process for contributing to the project and setting u
 ### 1. Development Environment Setup
 `mapcv` is a hybrid Python and Rust project. We use `uv` for Python dependency management and `maturin` to build the Rust extensions. Coding agents (and anyone wanting the short version) should read [AGENTS.md](AGENTS.md).
 
-Make sure you have Rust (via rustup, which installs the version pinned in `rust-toolchain.toml` on first use) and Python 3.10+ installed. First, fork and clone the repository, then navigate to the project directory and install all development dependencies:
+Make sure you have Rust (via rustup, which installs the version pinned in `rust-toolchain.toml` on first use) and Python 3.11+ installed. First, fork and clone the repository, then navigate to the project directory and install all development dependencies:
 
 ```bash
 uv sync --all-extras
@@ -98,7 +98,7 @@ Every `.py` file starts with, in order:
 - Required on every public function and method signature (parameters + return).
 - Use built-in generics and union syntax (`dict[str, int]`, `list[Path]`, `X | None`) with
   `Literal` and other names from `typing` or `collections.abc` where needed. The
-  `from __future__ import annotations` line makes them work on Python 3.10.
+  `from __future__ import annotations` line keeps annotations unevaluated at run time.
 
 #### Docstrings
 - **Module**: one-line, plain prose.

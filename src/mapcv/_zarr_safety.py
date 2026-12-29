@@ -46,7 +46,7 @@ def import_zarr2(action: str) -> Any:
         if sys.version_info[:2] >= (3, 14):
             raise RuntimeError(
                 f"{action} needs zarr 2, which has no Python 3.14 wheels (its numcodecs "
-                "dependency has none); use a Python 3.10-3.13 environment with "
+                "dependency has none); use a Python 3.11-3.13 environment with "
                 "pip install 'mapcv[export]'"
             ) from exc
         raise RuntimeError(f"{action} needs zarr 2: pip install 'mapcv[export]'") from exc

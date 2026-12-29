@@ -158,7 +158,7 @@ Fix the fields above, or start from a working config with mapcv init.
 
 **`EOPF Zarr support is optional; install it with 'pip install mapcv[zarr]'.`** Install the extra: `pip install "mapcv[zarr]"`.
 
-**`Sentinel-2 (EOPF Zarr) support needs Python 3.10-3.13: …`** You are on Python 3.14, where the `zarr` extra installs nothing because zarr 2's `numcodecs` has no Python 3.14 wheels. Create a Python 3.13 environment for Sentinel-2 (for example `uv venv --python 3.13`).
+**`Sentinel-2 (EOPF Zarr) support needs Python 3.11-3.13: …`** You are on Python 3.14, where the `zarr` extra installs nothing because zarr 2's `numcodecs` has no Python 3.14 wheels. Create a Python 3.13 environment for Sentinel-2 (for example `uv venv --python 3.13`).
 
 **`EOPF Zarr product not found: …`** The local path does not exist. Remote products must be `https://` or `s3://` URLs.
 

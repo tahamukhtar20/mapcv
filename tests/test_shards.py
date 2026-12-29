@@ -300,5 +300,5 @@ def test_a_missing_zarr_names_the_export_extra(monkeypatch: pytest.MonkeyPatch) 
     with pytest.raises(RuntimeError, match=r"reading a Zarr export needs zarr 2.*mapcv\[export\]"):
         import_zarr2("reading a Zarr export")
     monkeypatch.setattr(sys, "version_info", (3, 14, 0, "final", 0))
-    with pytest.raises(RuntimeError, match=r"3\.14.*3\.10-3\.13.*mapcv\[export\]"):
+    with pytest.raises(RuntimeError, match=r"3\.14.*3\.11-3\.13.*mapcv\[export\]"):
         import_zarr2("the zarr export")

@@ -17,7 +17,7 @@ ready-to-train remote-sensing datasets.
 ## Setup
 
 ```bash
-uv sync --locked --all-extras                          # Python 3.10–3.14; the zarr extra needs <3.14
+uv sync --locked --all-extras                          # Python 3.11–3.14; the zarr extra needs <3.14
 PYO3_PYTHON=$PWD/.venv/bin/python .venv/bin/maturin develop --uv -q   # build the Rust extension
 ```
 

@@ -1,5 +1,5 @@
 # Tools for testing release artifacts. Compile with:
-#   uv pip compile --universal --generate-hashes --python-version 3.10 \
+#   uv pip compile --universal --generate-hashes --python-version 3.11 \
 #     .github/requirements/release-test.in -o .github/requirements/release-test.txt
 twine
 pytest

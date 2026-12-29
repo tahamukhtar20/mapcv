@@ -1,6 +1,6 @@
 ---
 title: Migrating
-description: What changed in mapcv 0.3 and 0.2 and how to update configs, datasets and code.
+description: What changed in mapcv 0.4, 0.3 and 0.2 and how to update configs, datasets and code.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -8,6 +8,14 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 <Aside type="note">
 The sections below reproduce [`MIGRATION.md`](https://github.com/tahamukhtar20/mapcv/blob/main/MIGRATION.md) from the repository. If the two ever differ, `MIGRATION.md` is authoritative.
 </Aside>
+
+## Migrating to 0.4
+
+### Python 3.11 or newer
+
+Python 3.10 reached end of life in October 2026 and no longer gets security fixes, so mapcv 0.4 needs **Python 3.11 or newer**. On Python 3.10, `pip install mapcv` keeps installing mapcv 0.3.2, the last version that supports it.
+
+To upgrade, create an environment with a newer Python and install mapcv there. Configs, datasets and code that uses mapcv need no changes: datasets made by 0.3 open and resume as before.
 
 ## Migrating to 0.3
 
